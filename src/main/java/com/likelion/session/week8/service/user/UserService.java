@@ -3,6 +3,7 @@ package com.likelion.session.week8.service.user;
 import com.likelion.session.week8.dto.user.UserMeResponse;
 import com.likelion.session.week8.dto.user.requestDto.UserLoginRequestDto;
 import com.likelion.session.week8.dto.user.requestDto.UserLoginResponseDto;
+import com.likelion.session.week8.dto.user.requestDto.UserPasswordChangeRequestDto;
 import com.likelion.session.week8.dto.user.requestDto.UserSignupRequestDto;
 import com.likelion.session.week8.entity.user.User;
 import com.likelion.session.week8.repository.user.UserRepository;
@@ -80,4 +81,22 @@ public class UserService implements UserDetailsService {
                 user.getProfileImage()
         );
     }
+
+    public void changePassword(String email, UserPasswordChangeRequestDto requestDto) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("사용자를 찾을 수 없습니다."));
+
+        if (!passwordEncoder.matches(requestDto.getCurrentPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("현재 비밀번호가 일치하지 않습니다.");
+        }
+
+        if (!requestDto.getNewPassword().equals(requestDto.getConfirmPassword())) {
+            throw new IllegalArgumentException("새 비밀번호와 비밀번호 확인이 일치하지 않습니다.");
+        }
+
+        user.changePassword(passwordEncoder.encode(requestDto.getNewPassword()));
+
+        userRepository.save(user);
+    }
+
 }
