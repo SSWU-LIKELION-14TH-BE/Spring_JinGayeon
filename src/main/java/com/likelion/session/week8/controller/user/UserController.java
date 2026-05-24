@@ -9,6 +9,7 @@ import com.likelion.session.week8.service.user.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.likelion.session.week8.dto.user.requestDto.UserPasswordChangeRequestDto;
 
 @RestController
 @AllArgsConstructor
@@ -43,5 +44,18 @@ public class UserController {
         UserMeResponse response = userService.getMyInfo(email);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/password")
+    public ResponseEntity<String> changePassword(
+            @RequestHeader("Authorization") String authorizationHeader,
+            @RequestBody UserPasswordChangeRequestDto requestDto
+    ) {
+        String token = authorizationHeader.replace("Bearer ", "");
+        String email = jwtTokenProvider.getEmail(token);
+
+        userService.changePassword(email, requestDto);
+
+        return ResponseEntity.ok("비밀번호 변경 성공!");
     }
 }

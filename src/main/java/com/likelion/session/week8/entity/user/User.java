@@ -28,5 +28,9 @@ public class User {
         @Column(name = "profile_image", length = 1000)
         private String profileImage; // 프로필 사진
 
+        public void changePassword(String encodedPassword) {
+                this.password = encodedPassword;
+        }
+
     }
 
