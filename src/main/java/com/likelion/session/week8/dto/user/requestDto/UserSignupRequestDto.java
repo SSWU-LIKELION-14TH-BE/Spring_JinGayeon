@@ -1,12 +1,20 @@
 package com.likelion.session.week8.dto.user.requestDto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-//회원가입 요청 DTO
 @Data
 public class UserSignupRequestDto {
-    private String email;
+
+    @NotBlank
+    @Size(min = 2)
+    private String username;
+
+    @NotBlank
+    @Size(min = 8)
     private String password;
+
+    @NotBlank
     private String name;
-    private String profileImage;
 }

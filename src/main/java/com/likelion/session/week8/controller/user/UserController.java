@@ -3,13 +3,15 @@ package com.likelion.session.week8.controller.user;
 import com.likelion.session.week8.dto.user.UserMeResponse;
 import com.likelion.session.week8.dto.user.requestDto.UserLoginRequestDto;
 import com.likelion.session.week8.dto.user.requestDto.UserLoginResponseDto;
+import com.likelion.session.week8.dto.user.requestDto.UserPasswordChangeRequestDto;
 import com.likelion.session.week8.dto.user.requestDto.UserSignupRequestDto;
 import com.likelion.session.week8.security.JwtTokenProvider;
 import com.likelion.session.week8.service.user.UserService;
+import com.likelion.session.week9.apiPayload.code.SuccessStatus;
+import com.likelion.session.week9.apiPayload.dto.ApiResponse;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.likelion.session.week8.dto.user.requestDto.UserPasswordChangeRequestDto;
 
 @RestController
 @AllArgsConstructor
@@ -21,21 +23,21 @@ public class UserController {
 
     // 회원가입
     @PostMapping("/signup")
-    public ResponseEntity<String> signup(@RequestBody UserSignupRequestDto requestDto) {
+    public ApiResponse<String> signup(@RequestBody @Valid UserSignupRequestDto requestDto) {
         userService.signup(requestDto);
-        return ResponseEntity.ok("회원가입 성공!");
+        return ApiResponse.of(SuccessStatus._OK, "회원가입 성공!");
     }
 
     // 로그인
     @PostMapping("/login")
-    public ResponseEntity<UserLoginResponseDto> login(@RequestBody UserLoginRequestDto requestDto) {
+    public ApiResponse<UserLoginResponseDto> login(@RequestBody UserLoginRequestDto requestDto) {
         UserLoginResponseDto response = userService.login(requestDto);
-        return ResponseEntity.ok(response);
+        return ApiResponse.of(SuccessStatus._OK, response);
     }
 
     // 내 정보 조회
     @GetMapping("/me")
-    public ResponseEntity<UserMeResponse> getMyInfo(
+    public ApiResponse<UserMeResponse> getMyInfo(
             @RequestHeader("Authorization") String authorizationHeader
     ) {
         String token = authorizationHeader.replace("Bearer ", "");
@@ -43,19 +45,20 @@ public class UserController {
 
         UserMeResponse response = userService.getMyInfo(email);
 
-        return ResponseEntity.ok(response);
+        return ApiResponse.of(SuccessStatus._OK, response);
     }
 
+    // 비밀번호 변경
     @PatchMapping("/password")
-    public ResponseEntity<String> changePassword(
+    public ApiResponse<String> changePassword(
             @RequestHeader("Authorization") String authorizationHeader,
-            @RequestBody UserPasswordChangeRequestDto requestDto
+            @RequestBody @Valid UserPasswordChangeRequestDto requestDto
     ) {
         String token = authorizationHeader.replace("Bearer ", "");
-        String email = jwtTokenProvider.getEmail(token);
+        String username = jwtTokenProvider.getEmail(token);
 
-        userService.changePassword(email, requestDto);
+        userService.changePassword(username, requestDto);
 
-        return ResponseEntity.ok("비밀번호 변경 성공!");
+        return ApiResponse.of(SuccessStatus._OK, "비밀번호가 변경되었습니다.");
     }
 }
