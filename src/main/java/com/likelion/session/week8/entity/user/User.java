@@ -13,11 +13,14 @@ public class User {
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         private Long id;
-        // 아이디 (Primary Key)
-        @Column(name = "email", length = 50, nullable = false,
-                unique = true)
+
+        //아이디
+        @Column(nullable = false, unique = true)
+        private String username;
+
+        // 로그인 시 아이디로 사용되는 이메일
+        @Column(name = "email", length = 50, unique = true)
         private String email;
-    // 로그인 시 아이디로 사용되는 이메일
 
         @Column(name = "password", length = 255, nullable = false)
         private String password; // 비밀번호

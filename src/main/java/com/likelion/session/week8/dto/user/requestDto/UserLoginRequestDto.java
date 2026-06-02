@@ -5,6 +5,6 @@ import lombok.Data;
 //로그인 요청 DTO
 @Data
 public class UserLoginRequestDto {
-    private String email;
+    private String username;
     private String password;
 }
